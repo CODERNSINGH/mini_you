@@ -1,49 +1,54 @@
 /**
- * MiniU design tokens.
- * Direction: calm, editorial, ElevenLabs-inspired — warm off-white canvas, ink-black type,
- * pill buttons, hairline borders, and soft pastel gradients reserved for "AI" moments.
+ * MiniU design tokens — "warm cartoon".
+ * Cream paper canvas, bold ink outlines, flat primary colours and hard offset shadows,
+ * like a comic strip. The mascot ("Mini") carries the personality; the UI stays calm around it.
  */
 export const colors = {
-  bg: '#FAFAF9',
+  bg: '#FFF6E6',
   surface: '#FFFFFF',
-  surfaceMuted: '#F4F4F2',
-  surfaceSunken: '#EFEFEC',
-  border: '#ECECE9',
-  borderStrong: '#DEDEDA',
+  surfaceMuted: '#FFEFD3',
+  surfaceSunken: '#F4E4C6',
+  border: '#1A1A1A', // cartoon outline
+  hairline: '#EBDDC4', // quiet separators inside cards
+  borderStrong: '#1A1A1A',
 
-  ink: '#0A0A0A',
-  text: '#171717',
-  textMuted: '#6E6E6A',
-  textSubtle: '#A1A19C',
+  ink: '#1A1A1A',
+  text: '#1A1A1A',
+  textMuted: '#6B5E4B',
+  textSubtle: '#A8987D',
   inverse: '#FFFFFF',
+
+  red: '#FF5A3C',
+  yellow: '#FFC93C',
+  blue: '#3D7BFF',
+  green: '#2DB57A',
+  pink: '#FF8FB1',
+  orange: '#FF9F1C',
 
   success: '#1F9D57',
   danger: '#E5484D',
-  live: '#22C55E',
+  live: '#2DB57A',
 } as const;
 
 export const category = {
-  urgent: { fg: '#D93036', bg: '#FDECEC', label: 'Urgent' },
-  action: { fg: '#B4690E', bg: '#FFF3DF', label: 'Needs reply' },
-  fyi: { fg: '#3A5CCC', bg: '#ECF1FE', label: 'FYI' },
-  promo: { fg: '#7A7A75', bg: '#F1F1EE', label: 'Promo' },
+  urgent: { fg: '#C8321B', bg: '#FFE1DA', label: 'Urgent' },
+  action: { fg: '#8A5A00', bg: '#FFEFB8', label: 'Needs reply' },
+  fyi: { fg: '#2457C9', bg: '#E0EAFF', label: 'FYI' },
+  promo: { fg: '#6B5E4B', bg: '#F4E4C6', label: 'Promo' },
 } as const;
 export type Category = keyof typeof category;
 
-/** Each mini agent has its own gradient identity. */
-export const agentPalette: Record<string, { colors: [string, string]; icon: string; label: string }> = {
-  inbox: { colors: ['#B9D2FF', '#5B7CFA'], icon: 'mail', label: 'Inbox' },
-  calendar: { colors: ['#FFD3B8', '#FF7A45'], icon: 'calendar', label: 'Calendar' },
-  drive: { colors: ['#BFF2DC', '#2FB67C'], icon: 'folder', label: 'Drive' },
-  docs: { colors: ['#D7C8FF', '#7C5CF5'], icon: 'file-text', label: 'Docs & Sheets' },
-  notes: { colors: ['#FFEAA8', '#F2B705'], icon: 'edit-3', label: 'Notes' },
-  briefing: { colors: ['#FFC6DF', '#EC4C94'], icon: 'sun', label: 'Briefing' },
+/** Each mini agent has a flat colour identity. */
+export const agentPalette: Record<string, { color: string; icon: string; label: string }> = {
+  inbox: { color: colors.blue, icon: 'mail', label: 'Inbox' },
+  calendar: { color: colors.red, icon: 'calendar', label: 'Calendar' },
+  drive: { color: colors.green, icon: 'folder', label: 'Drive' },
+  docs: { color: colors.pink, icon: 'file-text', label: 'Docs & Sheets' },
+  notes: { color: colors.yellow, icon: 'edit-3', label: 'Notes' },
+  briefing: { color: colors.orange, icon: 'sun', label: 'Briefing' },
 };
 
-/** The signature orb gradient. */
-export const orbColors = ['#9CC3FF', '#C7A8FF', '#FFB5D0', '#9BE7D8'] as const;
-
-export const radius = { xs: 8, sm: 12, md: 16, lg: 22, xl: 28, pill: 999 } as const;
+export const radius = { xs: 8, sm: 12, md: 16, lg: 20, xl: 26, pill: 999 } as const;
 export const space = { xxs: 4, xs: 8, sm: 12, md: 16, lg: 20, xl: 24, xxl: 32, xxxl: 48 } as const;
 
 export const fonts = {
@@ -51,33 +56,28 @@ export const fonts = {
   medium: 'Inter_500Medium',
   semibold: 'Inter_600SemiBold',
   bold: 'Inter_700Bold',
+  display: 'Fredoka_600SemiBold',
+  displayBold: 'Fredoka_700Bold',
 } as const;
 
 export const type = {
-  display: { fontFamily: fonts.semibold, fontSize: 36, lineHeight: 40, letterSpacing: -1.4 },
-  title: { fontFamily: fonts.semibold, fontSize: 26, lineHeight: 32, letterSpacing: -0.8 },
-  heading: { fontFamily: fonts.semibold, fontSize: 18, lineHeight: 24, letterSpacing: -0.3 },
+  display: { fontFamily: fonts.displayBold, fontSize: 38, lineHeight: 42, letterSpacing: -0.6 },
+  title: { fontFamily: fonts.displayBold, fontSize: 28, lineHeight: 34, letterSpacing: -0.3 },
+  heading: { fontFamily: fonts.display, fontSize: 19, lineHeight: 24, letterSpacing: -0.1 },
   body: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 22, letterSpacing: -0.1 },
-  bodyMedium: { fontFamily: fonts.medium, fontSize: 15, lineHeight: 22, letterSpacing: -0.1 },
+  bodyMedium: { fontFamily: fonts.semibold, fontSize: 15, lineHeight: 22, letterSpacing: -0.1 },
   small: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18 },
-  label: { fontFamily: fonts.medium, fontSize: 13, lineHeight: 18, letterSpacing: -0.05 },
-  overline: { fontFamily: fonts.semibold, fontSize: 11, lineHeight: 14, letterSpacing: 0.8, textTransform: 'uppercase' as const },
+  label: { fontFamily: fonts.semibold, fontSize: 13, lineHeight: 18, letterSpacing: -0.05 },
+  overline: { fontFamily: fonts.bold, fontSize: 11, lineHeight: 14, letterSpacing: 0.9, textTransform: 'uppercase' as const },
 } as const;
 export type TypeVariant = keyof typeof type;
 
+/** Hard offset "comic" shadows (RN 0.76+ boxShadow works on iOS, Android and web). */
 export const shadow = {
-  card: {
-    shadowColor: '#0A0A0A',
-    shadowOpacity: 0.04,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 1,
-  },
-  float: {
-    shadowColor: '#0A0A0A',
-    shadowOpacity: 0.1,
-    shadowRadius: 24,
-    shadowOffset: { width: 0, height: 10 },
-    elevation: 8,
-  },
+  card: { boxShadow: '3px 3px 0px #1A1A1A' },
+  float: { boxShadow: '4px 4px 0px #1A1A1A' },
+  small: { boxShadow: '2px 2px 0px #1A1A1A' },
 } as const;
+
+/** Standard cartoon outline. */
+export const outline = { borderWidth: 2, borderColor: colors.ink } as const;
