@@ -44,7 +44,7 @@ export default function Welcome() {
       await fn();
     } catch (err: any) {
       const msg = err?.message ?? 'Please try again.';
-      Platform.OS === 'web' ? console.warn(msg) : Alert.alert('Sign-in failed', msg);
+      Platform.OS === 'web' ? globalThis.alert?.(msg) : Alert.alert('Sign-in failed', msg);
     } finally {
       setBusy(null);
     }
@@ -86,9 +86,11 @@ export default function Welcome() {
         <Button
           label="Continue with Google"
           leading={<View style={styles.gWrap}><GoogleG /></View>}
-          onPress={run('google', signInWithGoogle)}
+          onPress={run('google', async () => {
+            if (!googleEnabled) throw new Error('Google sign-in is not configured on this server yet. Try the live demo instead.');
+            await signInWithGoogle();
+          })}
           loading={busy === 'google'}
-          disabled={!googleEnabled}
         />
         <Button label="Try the live demo" variant="outline" iconRight="arrow-right" onPress={run('demo', signInDemo)} loading={busy === 'demo'} />
         <Text variant="small" muted center style={{ marginTop: space.xs, fontSize: 12 }}>

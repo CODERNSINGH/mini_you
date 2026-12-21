@@ -2,7 +2,7 @@
 import { useEffect, useRef } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
 import { AgentIcon, Card, Header, Screen, SectionTitle, Skeleton, Text } from '@/components';
-import { timeAgo } from '@/lib/format';
+import { ago, timeAgo } from '@/lib/format';
 import { useAgents } from '@/lib/queries';
 import type { AgentRun } from '@/lib/types';
 import { colors, radius, space } from '@/theme/tokens';
@@ -73,7 +73,7 @@ export default function Agents() {
                 <Text variant="bodyMedium" style={{ marginTop: space.md }}>{a.name}</Text>
                 <Text variant="small" muted numberOfLines={2} style={{ marginTop: 2, minHeight: 36 }}>{a.description}</Text>
                 <Text variant="label" style={{ marginTop: space.sm, fontSize: 12 }} muted>
-                  {a.runs} run{a.runs === 1 ? '' : 's'}{a.lastRun ? ` · ${timeAgo(a.lastRun)} ago` : ''}
+                  {a.runs} run{a.runs === 1 ? '' : 's'}{a.lastRun ? ` · ${ago(a.lastRun)}` : ''}
                 </Text>
               </Card>
             ))}

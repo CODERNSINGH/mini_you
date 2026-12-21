@@ -9,6 +9,9 @@ import type { Preferences } from '@/lib/types';
 import { RequireAuth } from '@/components/RequireAuth';
 import { colors, radius, space } from '@/theme/tokens';
 
+/** react-native-web colours the active thumb separately. */
+const webThumb = { activeThumbColor: '#fff' } as object;
+
 const APPS: { icon: keyof typeof Feather.glyphMap; name: string; scope: string }[] = [
   { icon: 'mail', name: 'Gmail', scope: 'Read, triage, draft & send' },
   { icon: 'calendar', name: 'Google Calendar', scope: 'Agenda, scheduling, reminders' },
@@ -71,11 +74,11 @@ function Settings() {
       <SectionTitle title="Notifications" />
       <Card padded={false}>
         <Row label="New email alerts" hint="Summary pushed the moment mail arrives">
-          <Switch value={prefs.emailAlerts} onValueChange={(v) => update({ emailAlerts: v })} trackColor={{ true: colors.ink, false: colors.surfaceSunken }} thumbColor="#fff" />
+          <Switch value={prefs.emailAlerts} onValueChange={(v) => update({ emailAlerts: v })} trackColor={{ true: colors.ink, false: colors.surfaceSunken }} thumbColor="#fff" {...webThumb} />
         </Row>
         <View style={styles.sep} />
         <Row label="Important only" hint="Only urgent emails and ones that need a reply">
-          <Switch value={prefs.importantOnly} onValueChange={(v) => update({ importantOnly: v })} trackColor={{ true: colors.ink, false: colors.surfaceSunken }} thumbColor="#fff" />
+          <Switch value={prefs.importantOnly} onValueChange={(v) => update({ importantOnly: v })} trackColor={{ true: colors.ink, false: colors.surfaceSunken }} thumbColor="#fff" {...webThumb} />
         </Row>
         <View style={styles.sep} />
         <View style={styles.block}>

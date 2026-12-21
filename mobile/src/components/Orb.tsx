@@ -3,7 +3,7 @@
  * It is the visual "presence" of the assistant: idle = slow drift, thinking = faster spin.
  * Built with react-native-svg + the core Animated API (works on iOS, Android and web).
  */
-import { useEffect, useRef } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import { Animated, Easing, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, RadialGradient, Stop } from 'react-native-svg';
 
@@ -13,6 +13,9 @@ interface Props {
 }
 
 export function Orb({ size = 160, thinking = false }: Props) {
+  // SVG gradient ids are global on web — make them unique per orb instance.
+  const uid = useId().replace(/:/g, '');
+  const id = (name: string) => `${name}-${uid}`;
   const spin = useRef(new Animated.Value(0)).current;
   const breathe = useRef(new Animated.Value(0)).current;
 
@@ -45,39 +48,39 @@ export function Orb({ size = 160, thinking = false }: Props) {
       <Animated.View style={{ position: 'absolute', width: size, height: size, transform: [{ rotate }] }}>
         <Svg width={size} height={size} viewBox="0 0 100 100">
           <Defs>
-            <LinearGradient id="base" x1="0" y1="0" x2="1" y2="1">
+            <LinearGradient id={id('base')} x1="0" y1="0" x2="1" y2="1">
               <Stop offset="0" stopColor="#A9CBFF" />
               <Stop offset="0.5" stopColor="#C9B2FF" />
               <Stop offset="1" stopColor="#FFC2D9" />
             </LinearGradient>
-            <RadialGradient id="teal" cx="25" cy="30" r="40" gradientUnits="userSpaceOnUse">
+            <RadialGradient id={id('teal')} cx="25" cy="30" r="40" gradientUnits="userSpaceOnUse">
               <Stop offset="0" stopColor="#8EE6D2" stopOpacity="0.95" />
               <Stop offset="1" stopColor="#8EE6D2" stopOpacity="0" />
             </RadialGradient>
-            <RadialGradient id="pink" cx="78" cy="75" r="42" gradientUnits="userSpaceOnUse">
+            <RadialGradient id={id('pink')} cx="78" cy="75" r="42" gradientUnits="userSpaceOnUse">
               <Stop offset="0" stopColor="#FF9EC4" stopOpacity="0.9" />
               <Stop offset="1" stopColor="#FF9EC4" stopOpacity="0" />
             </RadialGradient>
           </Defs>
-          <Circle cx="50" cy="50" r="50" fill="url(#base)" />
-          <Circle cx="50" cy="50" r="50" fill="url(#teal)" />
-          <Circle cx="50" cy="50" r="50" fill="url(#pink)" />
+          <Circle cx="50" cy="50" r="50" fill={`url(#${id('base')})`} />
+          <Circle cx="50" cy="50" r="50" fill={`url(#${id('teal')})`} />
+          <Circle cx="50" cy="50" r="50" fill={`url(#${id('pink')})`} />
         </Svg>
       </Animated.View>
       <Animated.View style={{ position: 'absolute', width: size, height: size, transform: [{ rotate: counter }] }}>
         <Svg width={size} height={size} viewBox="0 0 100 100">
           <Defs>
-            <RadialGradient id="violet" cx="70" cy="28" r="34" gradientUnits="userSpaceOnUse">
+            <RadialGradient id={id('violet')} cx="70" cy="28" r="34" gradientUnits="userSpaceOnUse">
               <Stop offset="0" stopColor="#8F7BFF" stopOpacity="0.55" />
               <Stop offset="1" stopColor="#8F7BFF" stopOpacity="0" />
             </RadialGradient>
-            <RadialGradient id="shine" cx="38" cy="26" r="30" gradientUnits="userSpaceOnUse">
+            <RadialGradient id={id('shine')} cx="38" cy="26" r="30" gradientUnits="userSpaceOnUse">
               <Stop offset="0" stopColor="#FFFFFF" stopOpacity="0.85" />
               <Stop offset="1" stopColor="#FFFFFF" stopOpacity="0" />
             </RadialGradient>
           </Defs>
-          <Circle cx="50" cy="50" r="50" fill="url(#violet)" />
-          <Circle cx="50" cy="50" r="50" fill="url(#shine)" />
+          <Circle cx="50" cy="50" r="50" fill={`url(#${id('violet')})`} />
+          <Circle cx="50" cy="50" r="50" fill={`url(#${id('shine')})`} />
         </Svg>
       </Animated.View>
       {/* Soft inner rim so the orb reads as a sphere */}

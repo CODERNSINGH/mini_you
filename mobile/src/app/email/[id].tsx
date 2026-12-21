@@ -7,7 +7,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar, Button, CategoryBadge, IconButton, Orb, Text } from '@/components';
 import { api } from '@/lib/api';
-import { timeAgo } from '@/lib/format';
+import { ago } from '@/lib/format';
 import { useInbox } from '@/lib/queries';
 import { RequireAuth } from '@/components/RequireAuth';
 import { colors, radius, space } from '@/theme/tokens';
@@ -58,7 +58,7 @@ function EmailDetail() {
             <Text variant="bodyMedium">{email.from_name}</Text>
             <Text variant="small" muted>{email.from_email}</Text>
           </View>
-          <Text variant="small" muted>{timeAgo(email.received_at)} ago</Text>
+          <Text variant="small" muted>{ago(email.received_at)}</Text>
         </View>
 
         <View style={styles.summary}>
@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
   summary: { marginTop: space.xl, padding: space.lg, borderRadius: radius.lg, backgroundColor: '#F5F2FF', borderWidth: 1, borderColor: '#E9E3FB', gap: space.sm },
   summaryHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   replyHead: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: space.xl, marginBottom: space.sm },
-  reply: { minHeight: 140, padding: space.md, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, fontFamily: 'Inter_400Regular', fontSize: 15, lineHeight: 22, color: colors.text, textAlignVertical: 'top' },
+  reply: { minHeight: 220, padding: space.md, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, fontFamily: 'Inter_400Regular', fontSize: 15, lineHeight: 22, color: colors.text, textAlignVertical: 'top' },
   actions: { flexDirection: 'row', gap: space.sm, marginTop: space.md },
   done: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: space.md, padding: space.md, borderRadius: radius.md, backgroundColor: '#EAF7EF' },
 });

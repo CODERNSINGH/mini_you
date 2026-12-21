@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Linking, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { Button, Card, IconButton, Screen, Skeleton, Text } from '@/components';
 import { api } from '@/lib/api';
-import { timeAgo } from '@/lib/format';
+import { ago } from '@/lib/format';
 import { useCreateNote, useDeleteNote, useNotes } from '@/lib/queries';
 import { RequireAuth } from '@/components/RequireAuth';
 import { colors, radius, space } from '@/theme/tokens';
@@ -52,7 +52,7 @@ function Notes() {
                 <View style={{ flex: 1 }}>
                   <Text variant="bodyMedium">{n.title}</Text>
                   {!!n.body && <Text variant="body" muted style={{ marginTop: 4 }}>{n.body}</Text>}
-                  <Text variant="small" style={{ marginTop: space.sm, color: colors.textSubtle }}>{timeAgo(n.updated_at)} ago</Text>
+                  <Text variant="small" style={{ marginTop: space.sm, color: colors.textSubtle }}>{ago(n.updated_at)}</Text>
                 </View>
                 <Pressable onPress={() => exportToDocs(n.id)} hitSlop={8} style={styles.icon} accessibilityLabel="Export to Google Docs">
                   <Feather name="file-text" size={15} color={colors.ink} />

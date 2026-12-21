@@ -21,6 +21,9 @@ const STARTERS = [
   { icon: 'search', title: 'Find a file', prompt: 'Find the Q1 roadmap in my Drive.' },
 ] as const;
 
+/** react-native-web renders multiline inputs as 2-row textareas by default. */
+const WEB_SINGLE_ROW = (Platform.OS === 'web' ? { rows: 1 } : {}) as object;
+
 const ACTION_ICON: Record<ChatAction['type'], keyof typeof Feather.glyphMap> = {
   meeting: 'video', doc: 'file-text', sheet: 'grid', draft: 'edit-3', sent: 'send', note: 'bookmark',
 };
@@ -175,6 +178,7 @@ export default function Ask() {
             placeholderTextColor={colors.textSubtle}
             style={styles.input}
             multiline
+            {...WEB_SINGLE_ROW}
             onSubmitEditing={() => submit()}
             blurOnSubmit
             returnKeyType="send"

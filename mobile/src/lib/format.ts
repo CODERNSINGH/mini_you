@@ -12,6 +12,9 @@ export function timeAgo(iso: string) {
   return `${Math.round(h / 24)}d`;
 }
 
+/** Long form: "just now", "5m ago". */
+export const ago = (iso: string) => (timeAgo(iso) === 'now' ? 'just now' : `${timeAgo(iso)} ago`);
+
 export function minutesUntil(iso: string) {
   return Math.round((new Date(iso).getTime() - Date.now()) / 60_000);
 }
