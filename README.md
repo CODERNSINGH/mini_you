@@ -45,6 +45,8 @@ Meet **Mini**, the cartoon kid who lives in the app. Mini changes pose with what
 
 <sub>Screenshots are from the live demo mode: the AI calls are real (Groq), and the Google data is sample data. They were captured at iPhone size (390×844 @3x) in Chrome.</sub>
 
+> **Want the guided tour?** [`showcase/`](showcase) is a small React web app that walks through every screen with explanations. Run `cd showcase && npm install && npm run dev`.
+
 ## Features
 
 | | |
