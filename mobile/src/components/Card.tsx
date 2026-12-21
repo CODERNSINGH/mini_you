@@ -1,11 +1,11 @@
-import { Pressable, StyleSheet, View, type ViewProps, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, View, type StyleProp, type ViewProps, type ViewStyle } from 'react-native';
 import { colors, radius, shadow, space } from '@/theme/tokens';
 
 interface Props extends ViewProps {
   onPress?: () => void;
   padded?: boolean;
   muted?: boolean;
-  style?: ViewStyle | ViewStyle[];
+  style?: StyleProp<ViewStyle>;
 }
 
 export function Card({ onPress, padded = true, muted, style, children, ...rest }: Props) {
