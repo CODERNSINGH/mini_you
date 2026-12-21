@@ -5,12 +5,12 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Avatar, Button, CategoryBadge, IconButton, Orb, Text } from '@/components';
+import { Avatar, Button, CategoryBadge, IconButton, Mascot, Text } from '@/components';
 import { api } from '@/lib/api';
 import { ago } from '@/lib/format';
 import { useInbox } from '@/lib/queries';
 import { RequireAuth } from '@/components/RequireAuth';
-import { colors, radius, space } from '@/theme/tokens';
+import { colors, outline, radius, shadow, space } from '@/theme/tokens';
 
 function EmailDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -63,9 +63,9 @@ function EmailDetail() {
 
         <View style={styles.summary}>
           <View style={styles.summaryHead}>
-            <Orb size={22} />
-            <Text variant="overline" muted>MiniU summary</Text>
+            <Text variant="overline">Mini's summary</Text>
           </View>
+          <View style={styles.summaryMascot} pointerEvents="none"><Mascot pose="mail" size={78} /></View>
           <Text variant="body" style={{ fontSize: 16, lineHeight: 24 }}>{email.summary}</Text>
         </View>
 
@@ -100,12 +100,13 @@ const styles = StyleSheet.create({
   root: { paddingHorizontal: space.lg, backgroundColor: colors.bg, flexGrow: 1 },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   from: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginTop: space.lg },
-  summary: { marginTop: space.xl, padding: space.lg, borderRadius: radius.lg, backgroundColor: '#F5F2FF', borderWidth: 1, borderColor: '#E9E3FB', gap: space.sm },
+  summary: { marginTop: 56, padding: space.lg, paddingTop: space.lg, borderRadius: radius.lg, backgroundColor: colors.yellow, ...outline, ...shadow.card, gap: space.sm },
+  summaryMascot: { position: 'absolute', right: 10, top: -66 },
   summaryHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   replyHead: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: space.xl, marginBottom: space.sm },
-  reply: { minHeight: 220, padding: space.md, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, fontFamily: 'Inter_400Regular', fontSize: 15, lineHeight: 22, color: colors.text, textAlignVertical: 'top' },
+  reply: { minHeight: 220, padding: space.md, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 2, borderColor: colors.ink, ...shadow.small, fontFamily: 'Inter_400Regular', fontSize: 15, lineHeight: 22, color: colors.text, textAlignVertical: 'top' },
   actions: { flexDirection: 'row', gap: space.sm, marginTop: space.md },
-  done: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: space.md, padding: space.md, borderRadius: radius.md, backgroundColor: '#EAF7EF' },
+  done: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: space.md, padding: space.md, borderRadius: radius.md, backgroundColor: '#DDF5E8', ...outline },
 });
 
 export default function EmailDetailRoute() {

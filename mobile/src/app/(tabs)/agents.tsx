@@ -1,7 +1,7 @@
 /** Mini agents — what MiniU has "grown" and what each agent has been doing. */
 import { useEffect, useRef } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
-import { AgentIcon, Card, Header, Screen, SectionTitle, Skeleton, Text } from '@/components';
+import { AgentIcon, Card, Header, Mascot, Screen, SectionTitle, Skeleton, Text } from '@/components';
 import { ago, timeAgo } from '@/lib/format';
 import { useAgents } from '@/lib/queries';
 import type { AgentRun } from '@/lib/types';
@@ -38,7 +38,7 @@ export default function Agents() {
 
   return (
     <Screen refreshing={isRefetching} onRefresh={refetch}>
-      <Header overline="Always on" title="Mini agents" subtitle="Small specialists MiniU delegates to — each owns one part of your workspace." />
+      <Header overline="Always on" title="Mini agents" subtitle="Mini's little team — each helper owns one part of your workspace." right={<Mascot pose="think" size={84} />} />
 
       <Card style={styles.status}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -81,7 +81,10 @@ export default function Agents() {
 
       <SectionTitle title="Activity" />
       {runs.length === 0 && !isLoading ? (
-        <Card muted><Text variant="body" muted>No activity yet — ask MiniU something.</Text></Card>
+        <Card muted style={{ alignItems: 'center', gap: space.sm }}>
+          <Mascot pose="sleep" size={100} />
+          <Text variant="body" muted center>No activity yet — ask Mini something.</Text>
+        </Card>
       ) : (
         <Card padded={false}>
           {runs.slice(0, 12).map((r, i) => (
@@ -103,10 +106,10 @@ export default function Agents() {
 }
 
 const styles = StyleSheet.create({
-  status: { gap: space.md },
-  statRow: { flexDirection: 'row', paddingTop: space.md, borderTopWidth: 1, borderTopColor: colors.border },
+  status: { gap: space.md, backgroundColor: colors.yellow },
+  statRow: { flexDirection: 'row', paddingTop: space.md, borderTopWidth: 1, borderTopColor: colors.hairline },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: '3%' as any, rowGap: 10, marginTop: space.md },
   agent: { width: '48.5%', padding: space.md, borderRadius: radius.lg },
   run: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md, paddingVertical: 12 },
-  runBorder: { borderTopWidth: 1, borderTopColor: colors.border },
+  runBorder: { borderTopWidth: 1, borderTopColor: colors.hairline },
 });

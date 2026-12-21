@@ -1,13 +1,12 @@
 import { Feather } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { Avatar, Card, Orb, Screen, SectionTitle, Skeleton, Text } from '@/components';
+import { Avatar, Card, Mascot, Screen, SectionTitle, Skeleton, Text } from '@/components';
 import { EmailRow } from '@/components/EmailRow';
 import { EventCard } from '@/components/EventCard';
 import { useAuth } from '@/lib/auth';
 import { useBriefing, useCalendar, useInbox, useRefreshBriefing } from '@/lib/queries';
-import { colors, radius, space } from '@/theme/tokens';
+import { colors, outline, radius, shadow, space } from '@/theme/tokens';
 
 const SUGGESTIONS = ['Plan my day', 'What needs a reply?', "Reschedule Rahul's 1:1", 'Find the Q1 roadmap'];
 
@@ -28,13 +27,15 @@ function BriefingCard() {
 
   return (
     <View style={styles.briefing}>
-      <LinearGradient colors={['#EEF2FF', '#F7EEFF', '#FFF1F5']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
       <View style={styles.briefingHead}>
-        <Orb size={30} thinking={refresh.isPending} />
-        <Text variant="label" style={{ flex: 1 }}>Daily briefing</Text>
-        <Pressable onPress={() => refresh.mutate()} hitSlop={10} accessibilityLabel="Refresh briefing">
-          <Feather name="refresh-cw" size={15} color={colors.textMuted} />
+        <View style={styles.briefingTag}><Feather name="sun" size={13} color={colors.ink} /><Text variant="label">Daily briefing</Text></View>
+        <Pressable onPress={() => refresh.mutate()} hitSlop={10} accessibilityLabel="Refresh briefing" style={styles.refresh}>
+          <Feather name="refresh-cw" size={14} color={colors.ink} />
         </Pressable>
+      </View>
+      {/* Mini peeks over the card — thinking while the briefing is written */}
+      <View style={styles.peek} pointerEvents="none">
+        <Mascot pose={isLoading || refresh.isPending ? 'think' : 'wave'} size={96} />
       </View>
 
       {isLoading || !data ? (
@@ -45,7 +46,7 @@ function BriefingCard() {
         </View>
       ) : (
         <>
-          <Text variant="heading" style={{ fontSize: 20, lineHeight: 27, marginTop: space.md, letterSpacing: -0.5 }}>
+          <Text variant="heading" style={{ fontSize: 21, lineHeight: 27, marginTop: space.md, marginRight: 70 }}>
             {data.headline}
           </Text>
           <View style={styles.stats}>
@@ -99,7 +100,7 @@ export default function Home() {
 
       {/* One prompt away */}
       <Pressable onPress={() => openAsk()} style={({ pressed }) => [styles.ask, pressed && { opacity: 0.9 }]}>
-        <Orb size={26} />
+        <Mascot pose="face" size={34} animated={false} />
         <Text variant="body" muted style={{ flex: 1 }}>Ask MiniU anything…</Text>
         <View style={styles.askGo}><Feather name="arrow-up" size={16} color="#fff" /></View>
       </Pressable>
@@ -137,13 +138,16 @@ export default function Home() {
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', marginBottom: space.xl },
-  briefing: { borderRadius: radius.xl, padding: space.lg, overflow: 'hidden', borderWidth: 1, borderColor: '#E9E6F5' },
+  briefing: { borderRadius: radius.xl, padding: space.lg, backgroundColor: colors.yellow, ...outline, ...shadow.float, marginTop: 28 },
   briefingHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  stats: { flexDirection: 'row', marginTop: space.lg, paddingTop: space.md, borderTopWidth: 1, borderTopColor: 'rgba(10,10,10,0.06)' },
+  briefingTag: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.surface, paddingHorizontal: 10, height: 28, borderRadius: radius.pill, borderWidth: 1.5, borderColor: colors.ink },
+  refresh: { width: 30, height: 30, borderRadius: 15, backgroundColor: colors.surface, borderWidth: 1.5, borderColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
+  peek: { position: 'absolute', right: 8, top: -62 },
+  stats: { flexDirection: 'row', marginTop: space.lg, paddingTop: space.md, borderTopWidth: 2, borderTopColor: colors.ink, borderStyle: 'dashed' },
   focus: { marginTop: space.md, gap: 10 },
   focusRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
-  focusNum: { width: 20, height: 20, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.85)', alignItems: 'center', justifyContent: 'center', marginTop: 1 },
-  ask: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: space.lg, height: 56, paddingLeft: 14, paddingRight: 8, borderRadius: radius.pill, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
-  askGo: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
-  chip: { paddingHorizontal: 14, height: 34, borderRadius: radius.pill, backgroundColor: colors.surfaceMuted, justifyContent: 'center' },
+  focusNum: { width: 22, height: 22, borderRadius: 11, backgroundColor: colors.surface, borderWidth: 1.5, borderColor: colors.ink, alignItems: 'center', justifyContent: 'center', marginTop: 0 },
+  ask: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: space.xl, height: 58, ...shadow.card, paddingLeft: 14, paddingRight: 8, borderRadius: radius.pill, backgroundColor: colors.surface, borderWidth: 2, borderColor: colors.ink },
+  askGo: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.red, borderWidth: 2, borderColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
+  chip: { paddingHorizontal: 14, height: 34, borderRadius: radius.pill, backgroundColor: colors.surface, borderWidth: 1.5, borderColor: colors.ink, justifyContent: 'center' },
 });

@@ -2,7 +2,7 @@ import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Switch, View } from 'react-native';
-import { Avatar, Button, Card, IconButton, Screen, SectionTitle, Text } from '@/components';
+import { Avatar, Button, Card, IconButton, Mascot, Screen, SectionTitle, Text } from '@/components';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import type { Preferences } from '@/lib/types';
@@ -74,11 +74,11 @@ function Settings() {
       <SectionTitle title="Notifications" />
       <Card padded={false}>
         <Row label="New email alerts" hint="Summary pushed the moment mail arrives">
-          <Switch value={prefs.emailAlerts} onValueChange={(v) => update({ emailAlerts: v })} trackColor={{ true: colors.ink, false: colors.surfaceSunken }} thumbColor="#fff" {...webThumb} />
+          <Switch value={prefs.emailAlerts} onValueChange={(v) => update({ emailAlerts: v })} trackColor={{ true: colors.green, false: colors.surfaceSunken }} thumbColor="#fff" {...webThumb} />
         </Row>
         <View style={styles.sep} />
         <Row label="Important only" hint="Only urgent emails and ones that need a reply">
-          <Switch value={prefs.importantOnly} onValueChange={(v) => update({ importantOnly: v })} trackColor={{ true: colors.ink, false: colors.surfaceSunken }} thumbColor="#fff" {...webThumb} />
+          <Switch value={prefs.importantOnly} onValueChange={(v) => update({ importantOnly: v })} trackColor={{ true: colors.green, false: colors.surfaceSunken }} thumbColor="#fff" {...webThumb} />
         </Row>
         <View style={styles.sep} />
         <View style={styles.block}>
@@ -119,7 +119,10 @@ function Settings() {
       </Card>
 
       <Button label="Sign out" variant="outline" icon="log-out" onPress={signOut} style={{ marginTop: space.xxl }} />
-      <Text variant="small" muted center style={{ marginTop: space.md }}>MiniU v1.0 · gpt-oss-120b on Groq</Text>
+      <View style={{ alignItems: 'center', marginTop: space.xl }}>
+        <Mascot pose="wave" size={90} />
+        <Text variant="small" muted center style={{ marginTop: space.xs }}>MiniU v1.0 · Mini says bye for now!</Text>
+      </View>
     </Screen>
   );
 }
@@ -129,11 +132,11 @@ const styles = StyleSheet.create({
   profile: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md, paddingVertical: 14 },
   block: { paddingHorizontal: space.md, paddingVertical: 14 },
-  sep: { height: 1, backgroundColor: colors.border, marginLeft: space.md },
-  appIcon: { width: 34, height: 34, borderRadius: 10, backgroundColor: colors.surfaceMuted, alignItems: 'center', justifyContent: 'center' },
-  segment: { flexDirection: 'row', backgroundColor: colors.surfaceMuted, borderRadius: radius.pill, padding: 3 },
+  sep: { height: 1, backgroundColor: colors.hairline, marginLeft: space.md },
+  appIcon: { width: 34, height: 34, borderRadius: 10, backgroundColor: colors.yellow, borderWidth: 1.5, borderColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
+  segment: { flexDirection: 'row', backgroundColor: colors.surfaceMuted, borderWidth: 1.5, borderColor: colors.ink, borderRadius: radius.pill, padding: 3 },
   segItem: { flex: 1, height: 32, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-  segActive: { backgroundColor: colors.ink },
+  segActive: { backgroundColor: colors.red, borderWidth: 1.5, borderColor: colors.ink },
 });
 
 export default function SettingsRoute() {

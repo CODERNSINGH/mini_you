@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { Card, Header, Screen, Skeleton, Text } from '@/components';
+import { Card, Header, Mascot, Screen, Skeleton, Text } from '@/components';
 import { EmailRow } from '@/components/EmailRow';
 import { useInbox } from '@/lib/queries';
 import { category, colors, radius, space, type Category } from '@/theme/tokens';
@@ -22,6 +22,7 @@ export default function Inbox() {
         overline="Summarised by MiniU"
         title="Inbox"
         subtitle={data ? `${items.length} emails triaged · ${data.unread} unread` : 'Reading your latest email…'}
+        right={<Mascot pose="mail" size={84} />}
       />
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -space.lg, marginBottom: space.lg }} contentContainerStyle={{ gap: 8, paddingHorizontal: space.lg }}>
@@ -40,19 +41,23 @@ export default function Inbox() {
         <Card muted><Text variant="body" muted>Couldn't load your inbox. Pull to retry.</Text></Card>
       ) : isLoading ? (
         <View style={{ gap: space.sm }}>
-          {[0, 1, 2, 3].map((i) => <Skeleton key={i} height={136} />)}
-          <Text variant="small" muted center style={{ marginTop: space.sm }}>MiniU is reading and summarising your inbox…</Text>
+          {[0, 1, 2].map((i) => <Skeleton key={i} height={136} />)}
+          <Text variant="small" muted center style={{ marginTop: space.sm }}>Mini is reading and summarising your inbox…</Text>
         </View>
       ) : visible.length ? (
         visible.map((e) => <EmailRow key={e.id} email={e} />)
       ) : (
-        <Card muted><Text variant="body" muted>Nothing here. Enjoy the quiet.</Text></Card>
+        <Card muted style={{ alignItems: 'center', gap: space.sm }}>
+          <Mascot pose="celebrate" size={120} />
+          <Text variant="heading">Nothing here!</Text>
+          <Text variant="body" muted center>Mini cleared this pile. Enjoy the quiet.</Text>
+        </Card>
       )}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  pill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, height: 36, borderRadius: radius.pill, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
-  pillActive: { backgroundColor: colors.ink, borderColor: colors.ink },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, height: 36, borderRadius: radius.pill, backgroundColor: colors.surface, borderWidth: 2, borderColor: colors.ink },
+  pillActive: { backgroundColor: colors.red, borderColor: colors.ink, boxShadow: '2px 2px 0px #1A1A1A' },
 });

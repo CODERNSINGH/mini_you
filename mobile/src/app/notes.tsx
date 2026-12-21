@@ -2,7 +2,7 @@ import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Linking, Pressable, StyleSheet, TextInput, View } from 'react-native';
-import { Button, Card, IconButton, Screen, Skeleton, Text } from '@/components';
+import { Button, Card, IconButton, Mascot, Screen, Skeleton, Text } from '@/components';
 import { api } from '@/lib/api';
 import { ago } from '@/lib/format';
 import { useCreateNote, useDeleteNote, useNotes } from '@/lib/queries';
@@ -44,7 +44,10 @@ function Notes() {
         {isLoading ? (
           <Skeleton height={90} />
         ) : !data?.length ? (
-          <Text variant="body" muted center>No notes yet. Tip: ask MiniU "remember to…"</Text>
+          <View style={{ alignItems: 'center', gap: space.sm }}>
+            <Mascot pose="think" size={110} />
+            <Text variant="body" muted center>No notes yet. Tip: ask Mini "remember to…"</Text>
+          </View>
         ) : (
           data.map((n) => (
             <Card key={n.id}>

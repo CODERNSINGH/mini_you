@@ -8,17 +8,17 @@ import { useLocalSearchParams, router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { FlatList, KeyboardAvoidingView, Linking, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { AgentChip, IconButton, Orb, Text } from '@/components';
+import { AgentChip, IconButton, Mascot, Text } from '@/components';
 import { api } from '@/lib/api';
 import { keys, useChatHistory } from '@/lib/queries';
 import type { ChatAction, ChatMessage } from '@/lib/types';
-import { colors, radius, space } from '@/theme/tokens';
+import { colors, outline, radius, shadow, space } from '@/theme/tokens';
 
 const STARTERS = [
-  { icon: 'sun', title: 'Plan my day', prompt: 'Plan my day — meetings, priorities and what needs a reply.' },
-  { icon: 'calendar', title: 'Reschedule a meeting', prompt: "Rahul wants to move tomorrow's 1:1 to Thursday 11am. Reschedule it with a Meet link and draft him a reply." },
-  { icon: 'mail', title: 'Reply to Priya', prompt: "Draft a reply to Priya's roadmap email: cut the tour to 3 steps, Android widget is Q2." },
-  { icon: 'search', title: 'Find a file', prompt: 'Find the Q1 roadmap in my Drive.' },
+  { icon: 'sun', color: colors.yellow, title: 'Plan my day', prompt: 'Plan my day — meetings, priorities and what needs a reply.' },
+  { icon: 'calendar', color: colors.red, title: 'Reschedule a meeting', prompt: "Rahul wants to move tomorrow's 1:1 to Thursday 11am. Reschedule it with a Meet link and draft him a reply." },
+  { icon: 'mail', color: colors.blue, title: 'Reply to Priya', prompt: "Draft a reply to Priya's roadmap email: cut the tour to 3 steps, Android widget is Q2." },
+  { icon: 'search', color: colors.green, title: 'Find a file', prompt: 'Find the Q1 roadmap in my Drive.' },
 ] as const;
 
 /** react-native-web renders multiline inputs as 2-row textareas by default. */
@@ -48,7 +48,7 @@ function Bubble({ msg }: { msg: ChatMessage }) {
   }
   return (
     <View style={styles.assistant}>
-      <View style={{ marginTop: 2 }}><Orb size={26} /></View>
+      <View style={styles.avatar}><Mascot pose="face" size={34} animated={false} /></View>
       <View style={{ flex: 1, gap: space.sm }}>
         <Text variant="body" style={{ lineHeight: 23 }}>{msg.content}</Text>
         {!!msg.actions?.length && <View style={{ gap: 6 }}>{msg.actions.map((a, i) => <ActionCard key={i} action={a} />)}</View>}
@@ -68,9 +68,9 @@ function Thinking() {
     return () => clearInterval(t);
   }, []);
   return (
-    <View style={styles.assistant}>
-      <Orb size={26} thinking />
-      <Text variant="body" muted>{steps[i]}</Text>
+    <View style={[styles.assistant, { alignItems: 'center' }]}>
+      <Mascot pose="think" size={64} />
+      <View style={styles.thinkingBubble}><Text variant="label">{steps[i]}</Text></View>
     </View>
   );
 }
@@ -142,15 +142,15 @@ export default function Ask() {
 
       {empty ? (
         <View style={styles.empty}>
-          <Orb size={128} />
-          <Text variant="title" center style={{ marginTop: space.xl }}>What can I do for you?</Text>
+          <Mascot pose="wave" size={150} />
+          <Text variant="title" center style={{ marginTop: space.md }}>What can I do for you?</Text>
           <Text variant="body" muted center style={{ marginTop: 6, maxWidth: 300 }}>
             Email, meetings, files, notes — just ask. I'll bring in the right agents.
           </Text>
           <View style={styles.starters}>
             {STARTERS.map((s) => (
               <Pressable key={s.title} onPress={() => submit(s.prompt)} style={({ pressed }) => [styles.starter, pressed && { opacity: 0.85 }]}>
-                <Feather name={s.icon} size={16} color={colors.ink} />
+                <View style={[styles.starterIcon, { backgroundColor: s.color }]}><Feather name={s.icon} size={15} color={colors.ink} /></View>
                 <Text variant="label" style={{ marginTop: 10 }}>{s.title}</Text>
               </Pressable>
             ))}
@@ -196,14 +196,17 @@ const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.lg, paddingBottom: space.sm, minHeight: 56 },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.lg },
   starters: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: space.xl, justifyContent: 'center' },
-  starter: { width: '47%', padding: space.md, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
-  userBubble: { alignSelf: 'flex-end', maxWidth: '85%', backgroundColor: colors.ink, paddingHorizontal: 16, paddingVertical: 11, borderRadius: 22, borderBottomRightRadius: 6 },
+  starter: { width: '47%', padding: space.md, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 2, borderColor: colors.ink, ...shadow.small },
+  starterIcon: { width: 30, height: 30, borderRadius: 9, alignItems: 'center', justifyContent: 'center', ...outline },
+  avatar: { width: 38, height: 38, borderRadius: 19, backgroundColor: colors.yellow, ...outline, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  thinkingBubble: { backgroundColor: colors.surface, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 16, borderBottomLeftRadius: 4, ...outline },
+  userBubble: { alignSelf: 'flex-end', maxWidth: '85%', backgroundColor: colors.blue, ...outline, ...shadow.small, paddingHorizontal: 16, paddingVertical: 11, borderRadius: 22, borderBottomRightRadius: 6 },
   assistant: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  action: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: radius.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
-  actionIcon: { width: 28, height: 28, borderRadius: 8, backgroundColor: colors.surfaceMuted, alignItems: 'center', justifyContent: 'center' },
+  action: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: radius.md, backgroundColor: colors.surface, borderWidth: 2, borderColor: colors.ink },
+  actionIcon: { width: 28, height: 28, borderRadius: 8, backgroundColor: colors.yellow, borderWidth: 1.5, borderColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
   composerWrap: { paddingHorizontal: space.lg, paddingTop: space.xs },
-  composer: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, backgroundColor: colors.surface, borderRadius: 28, borderWidth: 1, borderColor: colors.borderStrong, paddingLeft: 18, paddingRight: 6, paddingVertical: 6 },
+  composer: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, backgroundColor: colors.surface, borderRadius: 28, borderWidth: 2, borderColor: colors.ink, paddingLeft: 18, paddingRight: 6, paddingVertical: 6 },
   input: { flex: 1, fontFamily: 'Inter_400Regular', fontSize: 15, color: colors.text, maxHeight: 120, paddingVertical: 10 },
-  send: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
+  send: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.red, ...outline, alignItems: 'center', justifyContent: 'center' },
 });

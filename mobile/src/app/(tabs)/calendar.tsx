@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { Button, Card, Header, Screen, Skeleton, Text } from '@/components';
+import { Button, Card, Header, Mascot, Screen, Skeleton, Text } from '@/components';
 import { EventCard } from '@/components/EventCard';
 import { useCalendar } from '@/lib/queries';
 import { colors, radius, space } from '@/theme/tokens';
@@ -25,6 +25,7 @@ export default function Calendar() {
         overline={selected.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
         title={offset === 0 ? 'Today' : offset === 1 ? 'Tomorrow' : selected.toLocaleDateString('en-US', { weekday: 'long' })}
         subtitle={data ? `${events.length} event${events.length === 1 ? '' : 's'} · ${meetCount} on Google Meet` : ' '}
+        right={<Mascot pose="calendar" size={84} />}
       />
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -space.lg }} contentContainerStyle={{ gap: 8, paddingHorizontal: space.lg }}>
@@ -47,7 +48,8 @@ export default function Calendar() {
         ) : events.length ? (
           events.map((e) => <EventCard key={e.id} event={e} highlight={offset === 0} />)
         ) : (
-          <Card muted style={{ alignItems: 'center', paddingVertical: space.xxl, gap: space.md }}>
+          <Card muted style={{ alignItems: 'center', paddingVertical: space.xl, gap: space.md }}>
+            <Mascot pose="sleep" size={120} />
             <Text variant="heading">A clear day</Text>
             <Text variant="body" muted center>No meetings scheduled. Want MiniU to book focus time?</Text>
             <Button label="Ask MiniU" size="sm" icon="zap" onPress={() => router.push({ pathname: '/ask', params: { prompt: 'Block 2 hours of focus time ' + (offset === 1 ? 'tomorrow' : 'today') } })} />
@@ -59,6 +61,6 @@ export default function Calendar() {
 }
 
 const styles = StyleSheet.create({
-  day: { width: 54, height: 68, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center', gap: 4, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
-  dayActive: { backgroundColor: colors.ink, borderColor: colors.ink },
+  day: { width: 54, height: 68, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center', gap: 4, backgroundColor: colors.surface, borderWidth: 2, borderColor: colors.ink },
+  dayActive: { backgroundColor: colors.red, borderColor: colors.ink, boxShadow: '2px 2px 0px #1A1A1A' },
 });
