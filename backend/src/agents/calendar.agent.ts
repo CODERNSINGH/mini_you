@@ -1,5 +1,5 @@
 /** Calendar agent — agenda, free-slot finding and scheduling (with Google Meet links). */
-import { formatDateTime, localDayRange } from '../lib/time.js';
+import { formatDateTime, localDayRange, parseUserDateTime } from '../lib/time.js';
 import { obj, type MiniAgent } from './types.js';
 import type { CalendarEvent } from '../workspace/index.js';
 
@@ -78,10 +78,13 @@ export const calendarAgent: MiniAgent = {
         ['title', 'start', 'end'],
       ),
       async run(args, { ws, user }) {
+        const start = parseUserDateTime(args.start, user.timezone);
+        const end = parseUserDateTime(args.end, user.timezone);
+        if (Number.isNaN(+start) || Number.isNaN(+end) || end <= start) return { error: 'Invalid start/end time' };
         const event = await ws.calendar.create({
           title: args.title,
-          start: new Date(args.start).toISOString(),
-          end: new Date(args.end).toISOString(),
+          start: start.toISOString(),
+          end: end.toISOString(),
           attendees: args.attendees,
           description: args.description,
           withMeet: args.with_meet ?? true,

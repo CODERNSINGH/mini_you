@@ -44,3 +44,12 @@ export const formatDateTime = (iso: string, tz: string) =>
   new Intl.DateTimeFormat('en-IN', {
     timeZone: tz, weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true,
   }).format(new Date(iso));
+
+/**
+ * Parses an LLM-supplied datetime. If it has no "Z"/offset (e.g. "2026-12-24T11:00:00"),
+ * it is interpreted in the user's timezone rather than the server's (UTC on Render).
+ */
+export function parseUserDateTime(input: string, tz: string): Date {
+  const hasZone = /(Z|[+-]\d{2}:?\d{2})$/i.test(input.trim());
+  return new Date(hasZone ? input : `${input.trim()}${tzOffsetLabel(tz)}`);
+}
