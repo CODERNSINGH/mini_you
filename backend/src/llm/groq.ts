@@ -7,12 +7,58 @@
  *   runToolLoop()   → function-calling loop used by the agent orchestrator
  */
 import Groq from 'groq-sdk';
+import type { ChatCompletionCreateParamsNonStreaming } from 'groq-sdk/resources/chat/completions';
 import type { z } from 'zod';
 import { env } from '../config/env.js';
 import { createLogger } from '../lib/logger.js';
 
 const log = createLogger('llm');
-export const groq = new Groq({ apiKey: env.GROQ_API_KEY, maxRetries: 3, timeout: 60_000 });
+export const groq = new Groq({ apiKey: env.GROQ_API_KEY, maxRetries: 1, timeout: 60_000 });
+
+/**
+ * Model failover. Groq's free tier caps each model's requests per day, so when the primary
+ * (gpt-oss-120b) is rate-limited we transparently fall back to the next model and remember
+ * the cool-down, instead of failing the user's request.
+ */
+const MODELS = [env.GROQ_MODEL, ...env.GROQ_FALLBACK_MODELS];
+const coolingUntil = new Map<string, number>();
+
+function parseRetryAfter(message: string) {
+  const m = message.match(/try again in (?:(\d+)h)?(?:(\d+)m)?(?:([\d.]+)s)?/);
+  if (!m) return 60_000;
+  return ((Number(m[1] ?? 0) * 60 + Number(m[2] ?? 0)) * 60 + Number(m[3] ?? 0)) * 1000;
+}
+
+type CompletionParams = Omit<ChatCompletionCreateParamsNonStreaming, 'model'>;
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+async function complete(params: CompletionParams) {
+  let lastError: unknown;
+  for (let round = 0; round < 4; round++) {
+    const now = Date.now();
+    const available = MODELS.filter((m) => (coolingUntil.get(m) ?? 0) <= now);
+    if (!available.length) {
+      // Every model is cooling. Short per-minute limits are worth waiting for; daily caps are not.
+      const soonest = Math.min(...MODELS.map((m) => coolingUntil.get(m)!)) - now;
+      if (soonest > 30_000) break;
+      await sleep(soonest + 250);
+      continue;
+    }
+    for (const model of available) {
+      try {
+        return await groq.chat.completions.create({ ...params, model, stream: false });
+      } catch (err: any) {
+        if (err?.status !== 429) throw err;
+        lastError = err;
+        const wait = parseRetryAfter(String(err?.message ?? ''));
+        coolingUntil.set(model, Date.now() + wait);
+        log.warn(`${model} rate-limited for ${Math.round(wait / 1000)}s — trying next option`);
+      }
+    }
+  }
+  throw lastError;
+}
 
 export type ChatMessage = Groq.Chat.ChatCompletionMessageParam;
 export type ToolSpec = Groq.Chat.ChatCompletionTool;
@@ -23,8 +69,7 @@ interface ChatOptions {
 }
 
 export async function chat(messages: ChatMessage[], opts: ChatOptions = {}) {
-  const res = await groq.chat.completions.create({
-    model: env.GROQ_MODEL,
+  const res = await complete({
     messages,
     temperature: opts.temperature ?? 0.4,
     max_completion_tokens: opts.maxTokens ?? 1024,
@@ -40,8 +85,7 @@ export async function chatJSON<T>(schema: z.ZodType<T>, system: string, user: st
   ];
 
   for (let attempt = 0; attempt < 2; attempt++) {
-    const res = await groq.chat.completions.create({
-      model: env.GROQ_MODEL,
+    const res = await complete({
       messages,
       temperature: opts.temperature ?? 0.2,
       max_completion_tokens: opts.maxTokens ?? 1024,
@@ -75,13 +119,12 @@ export async function runToolLoop(params: {
   execute: (name: string, args: any) => Promise<unknown>;
   maxSteps?: number;
 }) {
-  const { tools, execute, maxSteps = 6 } = params;
+  const { tools, execute, maxSteps = 8 } = params;
   const messages = [...params.messages];
   const calls: ToolCallRecord[] = [];
 
   for (let step = 0; step < maxSteps; step++) {
-    const res = await groq.chat.completions.create({
-      model: env.GROQ_MODEL,
+    const res = await complete({
       messages,
       tools,
       tool_choice: 'auto',
@@ -90,9 +133,14 @@ export async function runToolLoop(params: {
     });
     const msg = res.choices[0]?.message;
     if (!msg) break;
+    log.debug(`step ${step}: finish=${res.choices[0]?.finish_reason} tools=${msg.tool_calls?.length ?? 0} content=${(msg.content ?? '').length} tokens=${res.usage?.completion_tokens}`);
 
     if (!msg.tool_calls?.length) {
-      return { reply: msg.content?.trim() ?? '', calls };
+      const reply = msg.content?.trim() ?? '';
+      if (reply) return { reply, calls };
+      // gpt-oss occasionally stops mid-task with an empty message — nudge it to finish.
+      messages.push({ role: 'user', content: 'Continue: finish the task if anything is left, then reply to me with what you did.' });
+      continue;
     }
 
     messages.push({ role: 'assistant', content: msg.content ?? '', tool_calls: msg.tool_calls });

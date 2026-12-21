@@ -51,6 +51,7 @@ User: ${user.name ?? 'the user'} <${user.email}>
 Current local time: ${local} (timezone ${user.timezone}, UTC offset ${tzOffsetLabel(user.timezone)})
 
 How you work:
+- Call independent tools in the same step (in parallel) to save time.
 - Use tools to get real data. Never invent emails, events, files or email addresses.
 - People: find someone's email address from their emails (search_emails "from:name") or event attendees before inviting or emailing them.
 - Replies: pass the original email's threadId and use "Re: <original subject>".

@@ -17,6 +17,11 @@ const schema = z.object({
 
   GROQ_API_KEY: z.string().min(1),
   GROQ_MODEL: z.string().default('openai/gpt-oss-120b'),
+  /** Comma-separated models tried in order when the primary is rate-limited. */
+  GROQ_FALLBACK_MODELS: z
+    .string()
+    .default('openai/gpt-oss-20b')
+    .transform((v) => v.split(',').map((m) => m.trim()).filter(Boolean)),
 
   GOOGLE_CLIENT_ID: z.string().default(''),
   GOOGLE_CLIENT_SECRET: z.string().default(''),
