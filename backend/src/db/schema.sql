@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS users (
   name                TEXT,
   avatar_url          TEXT,
   timezone            TEXT NOT NULL DEFAULT 'Asia/Kolkata',
+  is_demo             BOOLEAN NOT NULL DEFAULT false,
   -- Google OAuth tokens, AES-256-GCM encrypted at rest
   google_refresh_token TEXT,
   google_access_token  TEXT,
@@ -18,6 +19,9 @@ CREATE TABLE IF NOT EXISTS users (
   created_at          TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at          TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- Additive migrations for databases created by earlier versions
+ALTER TABLE users ADD COLUMN IF NOT EXISTS is_demo BOOLEAN NOT NULL DEFAULT false;
 
 CREATE TABLE IF NOT EXISTS push_tokens (
   id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
