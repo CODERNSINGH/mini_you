@@ -53,13 +53,18 @@ export async function upsertGoogleUser(input: {
   ) as Promise<User>;
 }
 
-export async function getOrCreateDemoUser() {
+/** Each "Try the demo" gets its own throwaway user, so visitors never see each other's chats. */
+export async function createDemoUser(timezone: string) {
+  const email = `demo+${crypto.randomUUID().slice(0, 8)}@miniu.app`;
   return queryOne<User>(
-    `INSERT INTO users (email, name, is_demo) VALUES ('demo@miniu.app', 'Alex', true)
-     ON CONFLICT (email) DO UPDATE SET updated_at = now()
-     RETURNING ${PUBLIC_COLUMNS}`,
+    `INSERT INTO users (email, name, is_demo, timezone) VALUES ($1, 'Alex', true, $2) RETURNING ${PUBLIC_COLUMNS}`,
+    [email, timezone],
   ) as Promise<User>;
 }
+
+/** Demo users are disposable — cascades remove their chats, notes and runs too. */
+export const purgeOldDemoUsers = () =>
+  query(`DELETE FROM users WHERE is_demo = true AND created_at < now() - interval '2 days'`);
 
 export const updatePreferences = (id: string, prefs: Partial<UserPreferences>) =>
   queryOne<User>(
