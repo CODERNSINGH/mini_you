@@ -1,0 +1,25 @@
+# dependencies
+node_modules/
+
+# env & secrets — never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+google-credentials*.json
+
+# build output
+dist/
+build/
+.expo/
+web-build/
+ios/
+android/
+
+# misc
+.DS_Store
+*.log
+coverage/
+.vscode/
+.idea/
