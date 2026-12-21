@@ -3,8 +3,8 @@ import type { BottomTabBarProps } from 'expo-router/tabs';
 import * as Haptics from 'expo-haptics';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, radius, shadow } from '@/theme/tokens';
-import { Orb } from './Orb';
+import { colors, outline, radius, shadow } from '@/theme/tokens';
+import { Mascot } from './Mascot';
 import { Text } from './Text';
 
 const ICONS: Record<string, keyof typeof Feather.glyphMap> = {
@@ -15,7 +15,7 @@ const ICONS: Record<string, keyof typeof Feather.glyphMap> = {
 };
 const LABELS: Record<string, string> = { index: 'Home', inbox: 'Inbox', calendar: 'Calendar', agents: 'Agents' };
 
-/** Floating pill tab bar with a raised "Ask" orb in the middle — MiniU is always one tap away. */
+/** Floating pill tab bar with Mini (the mascot) in the middle — MiniU is always one tap away. */
 export function TabBar({ state, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   return (
@@ -31,7 +31,7 @@ export function TabBar({ state, navigateToTab }: BottomTabBarProps) {
           if (route.name === 'ask') {
             return (
               <Pressable key={route.key} onPress={onPress} accessibilityLabel="Ask MiniU" style={styles.askBtn}>
-                <Orb size={34} />
+                <Mascot pose="face" size={44} animated={false} />
               </Pressable>
             );
           }
@@ -54,10 +54,9 @@ const styles = StyleSheet.create({
   bar: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.96)',
+    backgroundColor: colors.surface,
     borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: colors.border,
+    ...outline,
     paddingHorizontal: 8,
     height: 66,
     width: '100%',
@@ -66,10 +65,14 @@ const styles = StyleSheet.create({
   },
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center', height: '100%' },
   askBtn: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    backgroundColor: colors.ink,
+    width: 58,
+    height: 58,
+    borderRadius: 29,
+    backgroundColor: colors.yellow,
+    ...outline,
+    ...shadow.small,
+    overflow: 'hidden',
+    marginTop: -18,
     alignItems: 'center',
     justifyContent: 'center',
     marginHorizontal: 6,

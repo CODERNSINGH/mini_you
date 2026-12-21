@@ -15,5 +15,5 @@ export function Skeleton({ height = 16, width = '100%', style }: { height?: numb
     loop.start();
     return () => loop.stop();
   }, [pulse]);
-  return <Animated.View style={[{ height, width, borderRadius: radius.xs, backgroundColor: colors.surfaceSunken, opacity: pulse }, style]} />;
+  return <Animated.View style={[{ height, width, borderRadius: radius.md, backgroundColor: colors.surfaceSunken, opacity: pulse }, style]} />;
 }

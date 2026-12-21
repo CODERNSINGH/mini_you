@@ -13,7 +13,7 @@ export function EventCard({ event, highlight }: { event: CalendarEvent; highligh
   const past = new Date(event.end).getTime() < Date.now();
   return (
     <Card style={[styles.card, past && { opacity: 0.55 }]}>
-      <View style={[styles.bar, { backgroundColor: event.meetLink ? '#5B7CFA' : '#FF7A45' }]} />
+      <View style={[styles.bar, { backgroundColor: event.meetLink ? colors.blue : colors.red }]} />
       <View style={{ flex: 1, gap: 6 }}>
         <View style={styles.row}>
           <Text variant="label" muted>
@@ -50,7 +50,7 @@ export function EventCard({ event, highlight }: { event: CalendarEvent; highligh
 
 const styles = StyleSheet.create({
   card: { flexDirection: 'row', gap: space.md, marginBottom: space.sm },
-  bar: { width: 3, borderRadius: 2 },
+  bar: { width: 5, borderRadius: 3, borderWidth: 1.5, borderColor: colors.ink },
   row: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   faces: { flexDirection: 'row', alignItems: 'center', minHeight: 24 },
   soon: { backgroundColor: '#FFF3DF', paddingHorizontal: 8, height: 20, borderRadius: radius.pill, justifyContent: 'center' },
