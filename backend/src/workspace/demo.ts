@@ -6,14 +6,12 @@
  * only the Google data is simulated. All timestamps are relative to "now" so the demo
  * always looks like today.
  */
+import { localDayRange } from '../lib/time.js';
 import type { CalendarEvent, DriveFile, EmailMessage, Workspace } from './types.js';
 
-const at = (dayOffset: number, hour: number, minute = 0) => {
-  const d = new Date();
-  d.setDate(d.getDate() + dayOffset);
-  d.setHours(hour, minute, 0, 0);
-  return d.toISOString();
-};
+/** ISO time for hour:minute on (today + dayOffset) in the user's timezone. */
+const makeAt = (tz: string) => (dayOffset: number, hour: number, minute = 0) =>
+  new Date(new Date(localDayRange(tz, dayOffset).from).getTime() + (hour * 60 + minute) * 60_000).toISOString();
 const minutesAgo = (m: number) => new Date(Date.now() - m * 60_000).toISOString();
 
 function seedEmails(): EmailMessage[] {
@@ -47,7 +45,8 @@ function seedEmails(): EmailMessage[] {
   ];
 }
 
-function seedEvents(): CalendarEvent[] {
+function seedEvents(tz: string): CalendarEvent[] {
+  const at = makeAt(tz);
   return [
     { id: 'e1', title: 'Daily stand-up', start: at(0, 10), end: at(0, 10, 15), meetLink: 'https://meet.google.com/abc-defg-hij', attendees: ['priya@northwind.io', 'rahul@northwind.io', 'meera@northwind.io'] },
     { id: 'e2', title: 'Lunch with Rahul', start: at(0, 13), end: at(0, 14), location: 'Third Wave Coffee, Indiranagar', attendees: ['rahul@northwind.io'] },
@@ -66,12 +65,34 @@ const seedFiles = (): DriveFile[] => [
   { id: 'f5', name: 'Offer letter — Northwind.pdf', mimeType: 'application/pdf', modifiedTime: minutesAgo(95) },
 ];
 
-export function createDemoWorkspace(): Workspace {
+export function createDemoWorkspace(tz: string): Workspace {
   const emails = seedEmails();
-  const events = seedEvents();
+  const events = seedEvents(tz);
   const files = seedFiles();
   const match = (text: string, q: string) =>
     q.toLowerCase().split(/\s+/).filter(Boolean).some((w) => text.toLowerCase().includes(w));
+
+  /** Understands the Gmail operators the LLM commonly uses: is:unread, from:, subject:, plus free text. */
+  const searchEmails = (q: string) => {
+    let rest = q;
+    const take = (re: RegExp) => {
+      const m = rest.match(re);
+      if (m) rest = rest.replace(m[0], ' ');
+      return m?.[1]?.replace(/^"|"$/g, '').toLowerCase();
+    };
+    const unread = /\bis:unread\b/i.test(rest);
+    rest = rest.replace(/\b(is|in|newer_than|older_than|label):\S+/gi, ' ');
+    const from = take(/\bfrom:("[^"]+"|\S+)/i);
+    const subject = take(/\bsubject:("[^"]+"|\S+)/i);
+    const words = rest.replace(/\b(OR|AND)\b/g, ' ').trim();
+    return emails.filter(
+      (e) =>
+        (!unread || e.unread) &&
+        (!from || `${e.from} ${e.fromEmail}`.toLowerCase().includes(from)) &&
+        (!subject || e.subject.toLowerCase().includes(subject)) &&
+        (!words || match(`${e.from} ${e.fromEmail} ${e.subject} ${e.body}`, words)),
+    );
+  };
   let counter = 0;
 
   return {
@@ -79,8 +100,7 @@ export function createDemoWorkspace(): Workspace {
     mail: {
       listRecent: async (max = 15) => emails.slice(0, max),
       get: async (id) => emails.find((e) => e.id === id) ?? null,
-      search: async (q, max = 10) =>
-        emails.filter((e) => match(`${e.from} ${e.fromEmail} ${e.subject} ${e.body}`, q)).slice(0, max),
+      search: async (q, max = 10) => searchEmails(q).slice(0, max),
       send: async () => ({ id: `sent-${++counter}` }),
       draft: async () => ({ id: `draft-${++counter}` }),
     },
