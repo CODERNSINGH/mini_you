@@ -115,10 +115,11 @@ mobile/src/
 
 ## 8. Design system
 
-Inspired by ElevenLabs' product language: calm and editorial, with colour reserved for AI moments.
+A warm, playful cartoon style. The app should feel like a friendly helper, not a cold "AI" product.
 
-- **Canvas** `#FAFAF9` warm off-white, **ink** `#0A0A0A`, hairline borders `#ECECE9`
-- **Type**: Inter with tight negative letter-spacing on display sizes (−1.4 at 36 px)
-- **Shapes**: pill buttons, 22 px card radius, a floating pill tab bar
-- **The orb**: a layered SVG radial gradient that rotates slowly while idle and spins faster while thinking. It is MiniU's visual presence (tab bar, chat avatar, briefing, welcome)
-- **Agent identity**: each mini agent has its own two-stop gradient, used in icons, chips and the activity feed
+- **Canvas** `#FFF6E6` cream, **ink** `#1A1A1A` used for text *and* for every outline
+- **Shapes**: 2 px ink outlines with hard offset shadows (`boxShadow: '3px 3px 0px #1A1A1A'`). Buttons sink by 2 px when pressed, like a sticker being pushed
+- **Colour**: sunny yellow `#FFC93C` for MiniU itself (briefing, summaries, the tab-bar button), tomato red `#FF5A3C` for primary actions, plus blue, green and pink for agents and categories
+- **Type**: Fredoka (rounded, bold) for headings and buttons; Inter for body text so long email summaries stay readable
+- **Mini, the mascot**: an original kid in a yellow hoodie, drawn in `components/Mascot.tsx` as plain SVG (no image files) so it stays sharp at any size and can change pose. Poses follow what the app is doing: `wave` (welcome, Ask), `mail` (Inbox, email summary), `calendar`, `think` (agents working, briefing loading), `celebrate` (empty inbox), `sleep` (free day, no activity), and `face` (avatar, tab bar, app icon). It bobs gently using the built-in `Animated` API
+- **Agent identity**: each mini agent has one flat colour and an icon, used in tiles, chips and the activity feed

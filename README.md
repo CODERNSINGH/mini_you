@@ -33,11 +33,15 @@ The assistant "grows" **mini agents**: small specialists (Inbox, Calendar, Drive
 
 ## Screens
 
+Meet **Mini**, the cartoon kid who lives in the app. Mini changes pose with what it is doing: waving hello, carrying your mail, holding the calendar, thinking while the agents work, and celebrating an empty inbox.
+
 | Welcome | Home | Inbox | Email + reply |
 |:-:|:-:|:-:|:-:|
 | <img src="docs/screenshots/01-welcome.png" width="200"/> | <img src="docs/screenshots/02-home.png" width="200"/> | <img src="docs/screenshots/03-inbox.png" width="200"/> | <img src="docs/screenshots/04-email.png" width="200"/> |
-| **Ask MiniU** | **Ask: result** | **Calendar** | **Mini agents** |
-| <img src="docs/screenshots/06-ask-empty.png" width="200"/> | <img src="docs/screenshots/08-ask-result.png" width="200"/> | <img src="docs/screenshots/05-calendar.png" width="200"/> | <img src="docs/screenshots/09-agents.png" width="200"/> |
+| **Ask MiniU** | **Mini is thinking** | **Ask: result** | **Calendar** |
+| <img src="docs/screenshots/06-ask-empty.png" width="200"/> | <img src="docs/screenshots/07-ask-thinking.png" width="200"/> | <img src="docs/screenshots/08-ask-result.png" width="200"/> | <img src="docs/screenshots/05-calendar.png" width="200"/> |
+| **Mini agents** | **Settings** | **Notes** | |
+| <img src="docs/screenshots/09-agents.png" width="200"/> | <img src="docs/screenshots/10-settings.png" width="200"/> | <img src="docs/screenshots/11-notes.png" width="200"/> | |
 
 <sub>Screenshots are from the live demo mode: the AI calls are real (Groq), and the Google data is sample data. They were captured at iPhone size (390×844 @3x) in Chrome.</sub>
 
@@ -106,7 +110,7 @@ flowchart LR
 |---|---|---|
 | Mobile | **React Native 0.88 + Expo SDK 58**, Expo Router, TypeScript | One codebase for iOS + Android; EAS builds without Xcode/Android Studio |
 | State | TanStack React Query | Caching, background refresh and loading states without extra code |
-| Design | Custom design system (`src/theme`), Inter, react-native-svg | ElevenLabs-inspired: warm off-white, ink-black type, pill buttons, gradient orb |
+| Design | Custom design system (`src/theme`), Fredoka + Inter, react-native-svg | Warm cartoon style: cream canvas, thick ink outlines, hard offset shadows, and an original SVG mascot ("Mini") with 8 poses |
 | Backend | **Node.js + Express 5 + TypeScript** | Simple, fast, and well known |
 | Database | **PostgreSQL (Neon)** | Relational data, `ON CONFLICT` for idempotency, serverless Postgres |
 | LLM | **Groq · `openai/gpt-oss-120b`** (falls back to `gpt-oss-20b`) | Very fast inference, open-weight model, free tier |
@@ -132,7 +136,7 @@ mini_you/
 ├── mobile/                      React Native (Expo) app
 │   └── src/
 │       ├── app/                 Expo Router screens: (tabs)/, email/[id], settings, notes, welcome
-│       ├── components/          design-system components (Orb, Button, Card, TabBar, …)
+│       ├── components/          design-system components (Mascot, Button, Card, TabBar, …)
 │       ├── lib/                 api client · auth · queries · notifications · formatting
 │       └── theme/tokens.ts      colours, type scale, spacing, agent palettes
 ├── docs/                        architecture, Google Cloud setup, screenshots
